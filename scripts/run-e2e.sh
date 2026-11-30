@@ -1,9 +1,12 @@
 #!/usr/bin/env bash
-# Run the kafka_proxy Rust e2e suite against a real Apache
-# Kafka broker, then a real Redpanda broker. Brokers are
-# started here and killed on exit. Fails loudly if a broker
-# never opens its port (the suite skips itself without
-# KAFKA_PROXY_E2E_BROKER, so the port checks matter).
+# Run the kafka_proxy binary e2e (tests/proxy_e2e.rs:
+# spawns the proxy, drives it over TCP with the generated
+# client) against a real Apache Kafka broker, then a real
+# Redpanda broker. Brokers are started here and killed on
+# exit. Fails loudly if a broker never opens its port
+# (the suite skips itself without KAFKA_E2E_BROKER, set
+# here per leg after the port check, so a silent skip
+# cannot pass).
 set -uo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 KAFKA_HOME="${KAFKA_HOME:-/opt/kafka}"
@@ -74,12 +77,14 @@ start_redpanda() {
   wait_port 127.0.0.1:19093 120 redpanda || { tail -20 "$TMP/redpanda.log" >&2; return 1; }
 }
 FAILED=0
+echo "== cargo test, compile + unit (no broker)"
+(cd "$ROOT" && cargo test --features kafka-tls) || FAILED=1
 start_kafka || exit 1
-echo "== build kafka_proxy"
-(cd "$ROOT" && cargo build --features kafka-tls) || FAILED=1
-echo "== proxy startup smoke (apache kafka)"
-"$ROOT/target/debug/kafka_proxy" --tcp 127.0.0.1:50201 --broker 127.0.0.1:19092 >"$TMP/proxy.log" 2>&1 &
-PIDS+=($!)
-wait_port 127.0.0.1:50201 60 kafka-proxy || { tail -20 "$TMP/proxy.log" >&2; FAILED=1; }
-echo "note: full proxy e2e runs in the main grpc-over-datachannels repo (make test-kafka)"
+echo "== proxy binary e2e (apache kafka)"
+(cd "$ROOT" && KAFKA_E2E_BROKER=127.0.0.1:19092 cargo test --features kafka-tls --test proxy_e2e) || FAILED=1
+start_redpanda || FAILED=1
+if port_open 127.0.0.1:19093; then
+  echo "== proxy binary e2e (redpanda)"
+  (cd "$ROOT" && KAFKA_E2E_BROKER=127.0.0.1:19093 cargo test --features kafka-tls --test proxy_e2e) || FAILED=1
+fi
 exit "$FAILED"

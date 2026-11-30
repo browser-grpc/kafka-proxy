@@ -11,5 +11,6 @@ ENV KAFKA_HOME=/opt/kafka
 WORKDIR /src
 COPY Cargo.toml ./Cargo.toml
 COPY src ./src
+COPY tests ./tests
 COPY scripts/run-e2e.sh ./scripts/run-e2e.sh
 CMD ["bash", "scripts/run-e2e.sh"]

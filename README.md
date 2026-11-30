@@ -11,7 +11,7 @@ length-prefixed TCP, or a WebRTC DataChannel.
 
 **Watch:** [Kafka over gRPC: A Rust Kafka Proxy With Generated Clients](https://youtu.be/KJ98a4ApZ4E) — narrated walkthrough with a live demo against Apache Kafka. Background: [Kafka over gRPC](https://c100k.blogspot.com/2026/10/kafka-over-grpc-rust-kafka-proxy-with.html) on the project blog.
 
-This repository is a generated export (version v0.49.1); the
+This repository is a generated export (version v0.50.0); the
 proxy sources live in `apps/kafka-proxy/` in the source repo; this export carries the proxy crate at its root.
 
 ## Run
@@ -31,10 +31,13 @@ cd rust && cargo build --release --features kafka-tls,webrtc \
 
 ## Tests
 
-The end-to-end suite (produce/consume, consumer groups,
-transactions, compression, restart resume) runs against real
-Apache Kafka and Redpanda fixtures inside Docker — nothing to
-install:
+The binary end-to-end suite spawns this proxy and drives it
+over TCP with the generated client (produce/consume roundtrip
+with offset checks, plus reconnect to the same proxy process),
+against real Apache Kafka and Redpanda fixtures inside Docker
+— nothing to install. The exhaustive service-level Kafka suite
+(groups, transactions, compression, streams) runs in the main
+grpc-over-datachannels repo and in the kafka-native repo:
 
 ```sh
 docker build -f docker/kafka-proxy-ci.Dockerfile -t kafka-proxy-ci .
