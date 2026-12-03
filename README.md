@@ -11,7 +11,7 @@ length-prefixed TCP, or a WebRTC DataChannel.
 
 **Watch:** [Kafka over gRPC: A Rust Kafka Proxy With Generated Clients](https://youtu.be/KJ98a4ApZ4E) — narrated walkthrough with a live demo against Apache Kafka. Background: [Kafka over gRPC](https://c100k.blogspot.com/2026/10/kafka-over-grpc-rust-kafka-proxy-with.html) on the project blog.
 
-This repository is a generated export (version v0.50.0); the
+This repository is a generated export (version v0.51.0); the
 proxy sources live in `apps/kafka-proxy/` in the source repo; this export carries the proxy crate at its root.
 
 ## Run
@@ -45,3 +45,7 @@ docker run --rm kafka-proxy-ci
 ```
 
 GitHub Actions runs the same image on every push.
+
+## Support
+
+If this project saves you time, Bitcoin tips help keep it maintained — gratefully accepted at [bc1qxmuahw98un4e5j84we4yptxncsy83c4pcx3dln](bitcoin:bc1qxmuahw98un4e5j84we4yptxncsy83c4pcx3dln).
